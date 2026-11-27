@@ -141,12 +141,17 @@ end,
 { desc = 'Toggle diagnostics virtual lines/text'}
 )
 
+-- in nvim 0.13 apparently <C-n> consumed here causes iteration over items not to work
 vim.keymap.set('i', '<C-n>',
 function()
-    vim.lsp.completion.get()
-end,
-    {desc = 'Trigger autocomplete'}
-)
+     if (vim.fn.pumvisible() ~= 1) then
+        vim.lsp.completion.get()
+     else
+         return '<C-n>'
+     end
+     return nil
+ end, {expr = true}
+ )
 
 vim.diagnostic.config({virtual_text = {severity = vim.diagnostic.severity.ERROR}})
 
